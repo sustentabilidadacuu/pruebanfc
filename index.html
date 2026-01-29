@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro NFC Empresa</title>
+</head>
+<body>
+
+<h2>Registro de Entrada</h2>
+
+<form id="form">
+  <label>Nombre del empleado:</label><br>
+  <input type="text" id="nombre" required><br><br>
+  <button type="submit">Registrar</button>
+</form>
+
+<p id="estado"></p>
+
+<script>
+const LAT_EMPRESA = 28.6353;
+const LON_EMPRESA = -106.0889;
+const RADIO_METROS = 50;
+
+function distancia(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) *
+    Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+document.getElementById("form").addEventListener("submit", function(e) {
+  e.preventDefault();
+  document.getElementById("estado").innerText = "Verificando ubicación...";
+
+  navigator.geolocation.getCurrentPosition(pos => {
+    const d = distancia(
+      LAT_EMPRESA,
+      LON_EMPRESA,
+      pos.coords.latitude,
+      pos.coords.longitude
+    );
+
+    if (d <= RADIO_METROS) {
+      fetch(https://script.google.com/macros/s/AKfycbw__0fIJQQJRYpPTAyOUl4T0Pm-L7RswoHK81ABBRPh2tZmOtocKtCOoaqdtKIbHatb_Q/exec, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          nombre: document.getElementById("nombre").value,
+          latitud: pos.coords.latitude,
+          longitud: pos.coords.longitude,
+          fecha: new Date().toISOString(),
+          distancia: Math.round(d)
+        })
+      });
+
+      document.getElementById("estado").innerText = "Registro exitoso ✅";
+    } else {
+      document.getElementById("estado").innerText =
+        "❌ Fuera del área autorizada (" + Math.round(d) + " m)";
+    }
+  });
+});
+</script>
+
+</body>
+</html>
